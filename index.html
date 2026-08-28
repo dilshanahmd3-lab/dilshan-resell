@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Dilshan Resell - online reselling store">
+<meta name="robots" content="index,follow">
+<title>Dilshan Resell — Online Store</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:#f4f6fb;color:#172033}
+header{background:#111827;color:#fff;padding:14px 5%;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:8}
+.logo{font-size:21px;font-weight:800}.actions{display:flex;gap:8px}.topbtn,.btn{border:0;border-radius:10px;padding:10px 13px;font-weight:700;cursor:pointer}.topbtn{background:#fff;color:#111827}
+.hero{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;padding:38px 5%}.hero h1{margin:0 0 8px;font-size:34px}
+.wrap{max-width:1150px;margin:auto;padding:25px 5%}.tabs{display:flex;gap:8px;margin-bottom:18px}.tab{padding:10px 15px;border:0;border-radius:10px;cursor:pointer;font-weight:700}.tab.active{background:#111827;color:#fff}
+.panel{display:none}.panel.active{display:block}.search{width:100%;padding:13px;border:1px solid #d9dce5;border-radius:11px;font-size:16px;margin-bottom:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:17px}.card{background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #0001}.pic{height:170px;background:#e9ebf3;display:flex;align-items:center;justify-content:center;font-size:65px}.info{padding:15px}.price{font-size:21px;font-weight:800}.muted{color:#667085;font-size:13px}.btn{background:#4f46e5;color:#fff;width:100%;margin-top:10px}.danger{background:#dc2626}.edit{background:#0f766e}.adminbox,.order{background:#fff;border-radius:16px;padding:18px;box-shadow:0 5px 18px #0001;margin-bottom:18px}
+input,textarea{width:100%;padding:11px;border:1px solid #d9dce5;border-radius:9px;margin:6px 0 12px;font:inherit}label{font-weight:700;font-size:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{background:#fff;padding:16px;border-radius:14px;box-shadow:0 5px 18px #0001}.stat b{font-size:24px;display:block;margin-top:5px}.order{border-left:5px solid #4f46e5}.order button{width:auto;padding:8px 12px}.empty{text-align:center;padding:35px;color:#667085}
+.modal{display:none;position:fixed;inset:0;background:#0008;z-index:20;padding:18px}.modalbox{background:#fff;max-width:520px;margin:6vh auto;padding:20px;border-radius:17px;max-height:88vh;overflow:auto}.close{float:right;border:0;background:#eee;padding:7px;border-radius:8px;cursor:pointer}
+footer{text-align:center;padding:30px;color:#667085}
+@media(max-width:600px){.two,.stats{grid-template-columns:1fr}.hero h1{font-size:28px}}
+</style>
+</head>
+<body>
+<header><div class="logo">🛍️ Dilshan Resell v2</div><div class="actions"><button class="topbtn" onclick="showTab('shop')">Store</button><button class="topbtn" onclick="showTab('admin')">Admin</button><button class="topbtn" onclick="openCart()">🛒 <span id="count">0</span></button></div></header>
+<section class="hero"><h1>Apna Reselling Store</h1><p>Products add karo, price set karo aur customers se COD order lo.</p></section>
+
+<main class="wrap">
+<div class="tabs"><button id="shopTab" class="tab active" onclick="showTab('shop')">🛍️ Store</button><button id="adminTab" class="tab" onclick="showTab('admin')">⚙️ Admin Panel</button><button id="earnTab" class="tab" onclick="showTab('earnings')">💰 Earnings</button></div>
+
+<section id="shop" class="panel active">
+<input class="search" id="search" placeholder="🔎 Product search..." oninput="renderShop()">
+<div class="grid" id="products"></div>
+</section>
+
+<section id="admin" class="panel">
+<div class="stats"><div class="stat">Products<b id="statProducts">0</b></div><div class="stat">Orders<b id="statOrders">0</b></div><div class="stat">Sales<b id="statSales">₹0</b></div></div>
+<div class="adminbox">
+<h2>➕ Product Add/Edit</h2>
+<input type="hidden" id="editId">
+<label>Product name</label><input id="pName" placeholder="Jaise: Smart Watch">
+<div class="two"><div><label>Cost price</label><input id="pCost" type="number" placeholder="300"></div><div><label>Selling price</label><input id="pPrice" type="number" placeholder="499"></div></div>
+<label>Emoji / product icon</label><input id="pIcon" placeholder="⌚" maxlength="4">
+<label>Short description</label><textarea id="pDesc" rows="2" placeholder="Product ki chhoti description"></textarea>
+<button class="btn" onclick="saveProduct()">💾 Product Save Karein</button>
+<button class="btn danger" onclick="clearForm()">Clear</button>
+</div>
+<h2>📦 Your Products</h2><div id="adminProducts"></div>
+<h2>🧾 Orders</h2><div id="orders"></div>
+</section>
+
+<section id="earnings" class="panel">
+<h2>💰 Earnings & Settlement</h2>
+<div class="stats">
+<div class="stat">Total Sales<b id="eSales">₹0</b></div>
+<div class="stat">Estimated Profit<b id="eProfit">₹0</b></div>
+<div class="stat">Settled<b id="eSettled">₹0</b></div>
+</div>
+<div class="adminbox">
+<h3>Settlement Tracking</h3>
+<p class="muted">Har delivered order ke liye settlement amount record kar sakte ho. Demo version mein ye data isi browser mein save hota hai.</p>
+<div id="settlementList"></div>
+</div>
+<div class="adminbox">
+<h3>Profit Summary</h3>
+<div id="profitSummary"></div>
+</div>
+</section>
+</main>
+
+<div id="cartModal" class="modal"><div class="modalbox"><button class="close" onclick="closeCart()">✕</button><h2>🛒 Cart</h2><div id="cartItems"></div><h3>Total: ₹<span id="cartTotal">0</span></h3><label>Name</label><input id="cName" placeholder="Customer name"><label>Mobile</label><input id="cPhone" placeholder="Mobile number"><label>Address</label><textarea id="cAddress" rows="3" placeholder="Full delivery address"></textarea><button class="btn" onclick="placeOrder()">📦 COD Order Submit</button><p class="muted">Demo: order isi browser mein save hota hai.</p></div></div>
+<footer>© 2026 Dilshan Resell • Online Reselling Store<small>Demo store: orders and settlement records are stored locally in this browser.</small></footer>
+
+<script>
+const defaultProducts=[
+{id:1,name:"Premium Water Bottle",cost:180,price:299,icon:"🥤",desc:"Daily use bottle"},
+{id:2,name:"Wireless Earbuds",cost:450,price:699,icon:"🎧",desc:"Wireless audio"},
+{id:3,name:"Smart Watch",cost:650,price:999,icon:"⌚",desc:"Smart wearable"},
+{id:4,name:"LED Study Lamp",cost:260,price:449,icon:"💡",desc:"Study/work lamp"}
+];
+let products=JSON.parse(localStorage.getItem("dr_products")||"null")||defaultProducts;
+let orders=JSON.parse(localStorage.getItem("dr_orders")||"[]");
+let cart=[];
+const save=()=>{localStorage.setItem("dr_products",JSON.stringify(products));localStorage.setItem("dr_orders",JSON.stringify(orders));updateStats();renderEarnings()};
+function showTab(t){document.querySelectorAll(".panel").forEach(x=>x.classList.remove("active"));document.getElementById(t).classList.add("active");document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));document.getElementById(t+"Tab").classList.add("active");if(t==="admin")renderAdmin();if(t==="earnings")renderEarnings()}
+function renderShop(){let q=document.getElementById("search").value.toLowerCase();let list=products.filter(p=>p.name.toLowerCase().includes(q));document.getElementById("products").innerHTML=list.length?list.map(p=>`<div class="card"><div class="pic">${p.icon||"📦"}</div><div class="info"><h3>${p.name}</h3><p class="muted">${p.desc||""}</p><div class="price">₹${p.price}</div><p class="muted">Reselling margin: ₹${Math.max(0,p.price-p.cost)}</p><button class="btn" onclick="add(${p.id})">🛒 Cart mein add</button></div></div>`).join(""):'<div class="empty">Product nahi mila.</div>'}
+function add(id){cart.push(products.find(p=>p.id===id));updateCount();alert("Cart mein add ho gaya!")}
+function updateCount(){document.getElementById("count").textContent=cart.length}
+function openCart(){document.getElementById("cartModal").style.display="block";let groups={};cart.forEach(p=>groups[p.id]=(groups[p.id]||0)+1);let total=0;document.getElementById("cartItems").innerHTML=cart.length?Object.entries(groups).map(([id,n])=>{let p=products.find(x=>x.id==id);total+=p.price*n;return `<p><b>${p.name}</b> × ${n} — ₹${p.price*n}</p>`}).join(""):'<div class="empty">Cart khaali hai.</div>';document.getElementById("cartTotal").textContent=total}
+function closeCart(){document.getElementById("cartModal").style.display="none"}
+function placeOrder(){if(!cart.length)return alert("Cart khaali hai.");let n=cName.value.trim(),ph=cPhone.value.trim(),a=cAddress.value.trim();if(!n||!ph||!a)return alert("Naam, mobile aur address bharein.");let total=cart.reduce((s,p)=>s+p.price,0),costTotal=cart.reduce((s,p)=>s+p.cost,0);orders.unshift({id:Date.now(),name:n,phone:ph,address:a,total,costTotal,items:cart.map(p=>p.name).join(", "),status:"New",settled:false});cart=[];updateCount();save();closeCart();alert("✅ Order submit ho gaya!");renderAdmin()}
+function saveProduct(){let id=Number(editId.value)||Date.now(),name=pName.value.trim(),cost=Number(pCost.value),price=Number(pPrice.value),icon=pIcon.value.trim()||"📦",desc=pDesc.value.trim();if(!name||!price)return alert("Product name aur selling price zaroor bharein.");let obj={id,name,cost,price,icon,desc};let i=products.findIndex(p=>p.id===id);if(i>=0)products[i]=obj;else products.push(obj);save();clearForm();renderShop();renderAdmin();alert("✅ Product save ho gaya!")}
+function editProduct(id){let p=products.find(x=>x.id===id);editId.value=p.id;pName.value=p.name;pCost.value=p.cost;pPrice.value=p.price;pIcon.value=p.icon;pDesc.value=p.desc;window.scrollTo({top:250,behavior:"smooth"})}
+function deleteProduct(id){if(confirm("Is product ko delete karein?")){products=products.filter(p=>p.id!==id);save();renderShop();renderAdmin()}}
+function clearForm(){editId.value="";pName.value="";pCost.value="";pPrice.value="";pIcon.value="📦";pDesc.value=""}
+function renderAdmin(){document.getElementById("adminProducts").innerHTML=products.length?products.map(p=>`<div class="order"><b>${p.icon} ${p.name}</b><br>Cost ₹${p.cost} • Sell ₹${p.price} • Margin ₹${Math.max(0,p.price-p.cost)}<br><button class="btn edit" onclick="editProduct(${p.id})">Edit</button> <button class="btn danger" onclick="deleteProduct(${p.id})">Delete</button></div>`).join(""):'<div class="empty">No products</div>';document.getElementById("orders").innerHTML=orders.length?orders.map(o=>`<div class="order"><b>Order #${String(o.id).slice(-6)}</b> — ${o.status}<p>${o.items}</p><p>👤 ${o.name} • 📱 ${o.phone}<br>📍 ${o.address}</p><b>Total: ₹${o.total}</b><br><button class="btn" onclick="markOrder(${o.id})">Mark Delivered</button> ${o.status==="Delivered"&&!o.settled?`<button class="btn edit" onclick="settleOrder(${o.id})">Mark Settled</button>`:""}</div>`).join(""):'<div class="empty">Abhi koi order nahi.</div>'}
+function markOrder(id){let o=orders.find(x=>x.id===id);if(o){o.status="Delivered";if(o.settled===undefined)o.settled=false;save();renderAdmin();renderEarnings()}}
+function settleOrder(id){let o=orders.find(x=>x.id===id);if(o){o.settled=true;o.settledAt=new Date().toLocaleString();save();renderAdmin();renderEarnings();}}
+function renderEarnings(){
+ let sales=orders.reduce((s,o)=>s+Number(o.total||0),0);
+ let profit=orders.reduce((s,o)=>{
+   let cost=o.costTotal!==undefined?o.costTotal:0; return s+(Number(o.total||0)-Number(cost||0));
+ },0);
+ let settled=orders.filter(o=>o.settled).reduce((s,o)=>s+Number(o.total||0),0);
+ document.getElementById("eSales").textContent="₹"+sales;
+ document.getElementById("eProfit").textContent="₹"+profit;
+ document.getElementById("eSettled").textContent="₹"+settled;
+ document.getElementById("settlementList").innerHTML=orders.length?orders.map(o=>`<div class="order"><b>#${String(o.id).slice(-6)}</b> — ${o.status}<br>Sale: ₹${o.total} • Profit: ₹${Number(o.total||0)-Number(o.costTotal||0)}<br>${o.settled?"✅ Settled "+(o.settledAt||""):`<button class="btn" onclick="settleOrder(${o.id})">Mark Settled</button>`}</div>`).join(""):'<div class="empty">No orders yet.</div>';
+ document.getElementById("profitSummary").innerHTML=orders.length?`<p><b>Delivered orders:</b> ${orders.filter(o=>o.status==="Delivered").length}</p><p><b>Pending settlement:</b> ₹${orders.filter(o=>!o.settled).reduce((s,o)=>s+Number(o.total||0),0)}</p>`:'<div class="empty">No sales yet.</div>';
+}
+function updateStats(){document.getElementById("statProducts").textContent=products.length;document.getElementById("statOrders").textContent=orders.length;document.getElementById("statSales").textContent="₹"+orders.reduce((s,o)=>s+o.total,0)}
+renderShop();updateStats();renderEarnings();
+</script>
+</body>
+</html>
